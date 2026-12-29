@@ -3,66 +3,685 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131b">
-  <meta name="description" content="Chat de voz do Simple Voice Chat para Minecraft, direto no navegador.">
-  <title>Chat de Voz SVC</title>
-  <link rel="stylesheet" href="./assets/css/style.css">
-  <script src="./assets/js/app.js" defer></script>
+  <meta name="theme-color" content="#10151e">
+  <title>SVC Web Bridge</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10151e;color:#eef3fb}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}
+    .card{width:min(100%,500px);background:#1a2330;border:1px solid #334155;border-radius:20px;padding:clamp(22px,5vw,30px);box-shadow:0 18px 55px #0005}
+    .tag{display:inline-block;padding:5px 10px;border-radius:999px;background:#164e3c;color:#a7f3d0;font-size:.8rem}
+    h1{margin:16px 0 8px;font-size:clamp(1.55rem,6vw,2rem)}
+    p{line-height:1.55;color:#c4cedb}
+    label{display:block;margin:14px 0 6px;color:#cbd5e1;font-weight:650}
+    input{width:100%;padding:12px;border:1px solid #475569;border-radius:10px;background:#0f1722;color:#eef3fb;font:inherit}
+    input:focus{outline:2px solid #60a5fa;outline-offset:2px}
+    .command{margin:12px 0;padding:12px;border-radius:10px;background:#172235;color:#a7f3d0;font:600 1rem ui-monospace,monospace;overflow-wrap:anywhere}
+    .steps{padding-left:22px;color:#c4cedb;line-height:1.7}
+    button{width:100%;padding:13px;border:0;border-radius:11px;background:#60a5fa;color:#08111d;font:inherit;font-weight:750;cursor:pointer;margin-top:8px}
+    button.secondary{background:#334155;color:#eef3fb}
+    button.stop{background:#fca5a5;color:#450a0a}
+    button:disabled{opacity:.55;cursor:wait}
+    .code-box{margin-top:18px;padding:20px 12px;border:1px solid #475569;border-radius:14px;background:#0f1722;text-align:center}
+    #code{font-size:clamp(2.1rem,11vw,3rem);font-weight:800;letter-spacing:.18em;overflow-wrap:anywhere;color:#93c5fd}
+    #timer{margin:7px 0 0;color:#fcd34d;font-size:.92rem}
+    #message{min-height:1.5em;margin-bottom:0}
+    .fine{font-size:.86rem;color:#9eacbd}
+    .inline-link{color:#93c5fd;text-decoration:underline;font-weight:700;cursor:pointer}
+    .audio-status{padding:12px;border-radius:10px;background:#0f1722;color:#c4cedb;margin-top:12px;font-size:.92rem}
+    [hidden]{display:none!important}
+  </style>
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Chat de Voz SVC - início">
-      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v3m-4 0h8"/></svg></span>
-      <span>Chat de Voz <strong>SVC</strong></span>
-    </a>
-    <div class="top-status"><span class="status-dot"></span><span>Interface web</span><span class="version">PRÉVIA</span></div>
-  </header>
+  <main class="card">
+    <span class="tag">ÁUDIO PELO NAVEGADOR · BETA</span>
+    <h1>SVC Web Bridge</h1>
+    <p>Use o microfone do navegador para conversar no servidor Minecraft, inclusive se você estiver jogando pela Bedrock/Geyser.</p>
+    <label for="serverUrl">Endereço público da API do servidor</label>
+    <input id="serverUrl" type="url" placeholder="https://seu-servidor.tunnl.gg" autocomplete="url" spellcheck="false">
+    <p class="fine">Cole o endereço HTTPS público informado pelo plugin. Se abrir esta página pelo próprio endereço do servidor, ele será detectado automaticamente.</p>
 
-  <main class="layout">
-    <section class="intro">
-      <div class="eyebrow"><span class="eyebrow-line"></span> VOZ DO SEU SERVIDOR MINECRAFT</div>
-      <h1>Converse dentro<br>do <span>seu mundo.</span></h1>
-      <p class="intro-copy">Entre na conversa por qualquer navegador. Sem instalar mods ou aplicativos no seu dispositivo.</p>
-      <div class="feature-row">
-        <div class="feature"><span class="feature-icon">◉</span><span>Direto no navegador</span></div>
-        <div class="feature"><span class="feature-icon">⌁</span><span>Áudio em tempo real</span></div>
-        <div class="feature"><span class="feature-icon">⌖</span><span>Voz por proximidade</span></div>
-      </div>
-      <div class="notice"><span class="notice-icon">i</span><span>Esta é uma prévia da interface. A conexão com o servidor Minecraft ainda não está disponível.</span></div>
+    <ol class="steps">
+      <li>Antes de entrar no jogo, toque em <strong>Preparar microfone</strong> e permita o acesso. Isso só libera o microfone no navegador; nenhum áudio é enviado ao servidor ainda.</li>
+      <li>Informe o endereço público do servidor (se necessário) e toque em <strong>Gerar código</strong>.</li>
+      <li>Toque em <strong>Copiar comando</strong>, entre no servidor Minecraft e cole o comando no chat: <code>/vozweb conectar CÓDIGO</code>.</li>
+      <li>Volte a esta página e toque em <strong>Conectar áudio</strong>. A transmissão começa somente depois do vínculo. Mantenha a página aberta enquanto conversa.</li>
+    </ol>
+    <p class="fine">Dica: o código expira em poucos minutos e só pode ser usado uma vez. O nome e o UUID são identificados pelo próprio servidor quando você executa o comando.</p>
+
+    <button id="prepareMic" class="secondary" type="button">Preparar microfone</button>
+    <button id="generate" type="button">Gerar código</button>
+
+    <section id="codePanel" class="code-box" hidden aria-live="polite">
+      <div id="code">------</div>
+      <div id="commandText" class="command">/vozweb conectar ------</div>
+      <p id="timer">Preparando código…</p>
+      <button id="copyCode" class="secondary" type="button">Copiar comando</button>
     </section>
 
-    <section class="join-card" aria-labelledby="join-title">
-      <div class="card-head">
-        <div><div class="card-kicker">CONECTAR AO SERVIDOR</div><h2 id="join-title">Entrar na voz</h2></div>
-        <div class="server-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></div>
-      </div>
-      <form id="join-form">
-        <label for="player-name">Seu nome</label>
-        <input id="player-name" name="player" type="text" maxlength="16" placeholder="Como quer aparecer?" autocomplete="nickname" required>
-        <label for="join-code">Código de acesso</label>
-        <input id="join-code" name="code" type="text" maxlength="12" placeholder="Ex.: A7K9P2" autocomplete="one-time-code" spellcheck="false" required>
-        <button class="primary-button" type="submit"><span>Continuar</span><span aria-hidden="true">→</span></button>
-        <p class="form-message" id="form-message" role="status" aria-live="polite">O código é gerado pelo comando do plugin no Minecraft.</p>
-      </form>
-      <div class="card-divider"><span></span><small>REQUISITOS</small><span></span></div>
-      <div class="requirements">
-        <div><span class="check">✓</span> Navegador atualizado</div>
-        <div><span class="check">✓</span> Microfone disponível</div>
-        <div><span class="check">✓</span> Código válido do servidor</div>
-      </div>
-    </section>
-
-    <section class="room-card" id="room-panel" hidden aria-labelledby="room-title">
-      <div class="room-heading"><div><div class="card-kicker">SALA DE VOZ</div><h2 id="room-title">Sua conexão</h2></div><span class="offline-pill"><i></i> Não conectado</span></div>
-      <div class="room-empty"><div class="empty-wave">〰</div><strong>Aguardando integração</strong><p>A interface está pronta. O plugin ainda precisa implementar a sinalização e o transporte de áudio.</p></div>
-      <div class="room-controls">
-        <button class="control-button" id="mic-button" type="button" disabled aria-label="Microfone"><span>🎙</span><small>Microfone</small></button>
-        <button class="control-button" id="sound-button" type="button" disabled aria-label="Áudio"><span>◖</span><small>Áudio</small></button>
-        <button class="leave-button" id="leave-button" type="button">Sair da sala</button>
-      </div>
-    </section>
+    <button id="startAudio" type="button" hidden>Conectar áudio</button>
+    <button id="stopAudio" class="stop" type="button" hidden>Desconectar áudio</button>
+    <div id="audioStatus" class="audio-status" hidden>Áudio desconectado.</div>
+    <p id="message" role="status" aria-live="polite">O código é temporário e pode ser usado uma única vez.</p>
+    <p class="fine">O navegador precisa de HTTPS (ou localhost) para acessar o microfone. Use uma conexão segura; não compartilhe seu código ou link de sessão.</p>
   </main>
-  <footer><span>CHAT DE VOZ SVC</span><span>Projeto comunitário independente · Não afiliado ao Simple Voice Chat</span><a href="https://github.com/joaop1414/ChatDeVozSVC" target="_blank" rel="noopener noreferrer">Código-fonte ↗</a></footer>
+
+  <script>
+    const serverUrlInput = document.querySelector('#serverUrl');
+    const commandDisplay = document.querySelector('#commandText');
+    const prepareMicButton = document.querySelector('#prepareMic');
+    const generateButton = document.querySelector('#generate');
+    const codePanel = document.querySelector('#codePanel');
+    const codeDisplay = document.querySelector('#code');
+    const timerDisplay = document.querySelector('#timer');
+    const copyButton = document.querySelector('#copyCode');
+    const startAudioButton = document.querySelector('#startAudio');
+    const stopAudioButton = document.querySelector('#stopAudio');
+    const audioStatus = document.querySelector('#audioStatus');
+    const message = document.querySelector('#message');
+
+    let currentCode = '';
+    let apiBase = '';
+    let sessionToken = '';
+    let websocketPublicUrl = '';
+    let expiresAt = 0;
+    let countdownTimer = null;
+    let statusTimer = null;
+    let checkingStatus = false;
+    let linked = false;
+    let mediaStream = null;
+    let audioContext = null;
+    let audioEncoder = null;
+    const audioDecoders = new Map();
+    const speakerTracks = new Map();
+    const playerPositions = new Map();
+    const decoderConfig = { codec: 'opus', sampleRate: 48000, numberOfChannels: 1 };
+    let listenerPosition = null;
+    let socket = null;
+    let processor = null;
+    let source = null;
+    let txFrames = 0;
+    let txBuffer = new Float32Array(960);
+    let txFill = 0;
+
+    // O token fica salvo neste navegador para reconectar sem gerar outro código.
+    // Não compartilhe o perfil do navegador nem o armazenamento deste site.
+    try {
+      const savedToken = localStorage.getItem('svcwb.sessionToken');
+      if (savedToken) {
+        sessionToken = savedToken;
+        websocketPublicUrl = localStorage.getItem('svcwb.websocketPublicUrl') || '';
+        linked = true;
+        startAudioButton.hidden = false;
+        startAudioButton.textContent = 'Conectar áudio';
+        generateButton.textContent = 'Gerar outro código';
+        message.textContent = 'Vínculo anterior recuperado. Toque em Iniciar áudio para reconectar.';
+      }
+    } catch (_) { }
+
+    function getApiBase() {
+      const typed = serverUrlInput.value.trim();
+      const queryServer = new URLSearchParams(location.search).get('server') || '';
+      const saved = (() => { try { return localStorage.getItem('svcwb.apiBase') || ''; } catch (_) { return ''; } })();
+      const fallback = location.hostname.endsWith('github.io') ? '' : location.origin;
+      const raw = typed || queryServer || saved || fallback;
+      if (!raw) throw new Error('Informe o endereço HTTPS público do servidor Minecraft.');
+      let parsed;
+      try { parsed = new URL(raw); } catch (_) { throw new Error('Endereço do servidor inválido. Use uma URL HTTPS completa.'); }
+      if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('O endereço da API precisa usar HTTPS.');
+      if (location.protocol === 'https:' && parsed.protocol !== 'https:') throw new Error('A API precisa usar HTTPS para funcionar nesta página.');
+      apiBase = parsed.origin;
+      serverUrlInput.value = apiBase;
+      try { localStorage.setItem('svcwb.apiBase', apiBase); } catch (_) { }
+      return apiBase;
+    }
+
+    function apiFetch(path, options = {}) {
+      return fetch(getApiBase() + path, { cache: 'no-store', ...options });
+    }
+
+    serverUrlInput.value = (() => {
+      try {
+        return new URLSearchParams(location.search).get('server')
+          || localStorage.getItem('svcwb.apiBase')
+          || (location.hostname.endsWith('github.io') ? '' : location.origin);
+      } catch (_) { return location.hostname.endsWith('github.io') ? '' : location.origin; }
+    })();
+
+    serverUrlInput.addEventListener('change', () => {
+      try { getApiBase(); message.textContent = 'Endereço do servidor salvo.'; }
+      catch (error) { message.textContent = error.message; }
+    });
+
+    function stopTimers() {
+      if (countdownTimer !== null) clearInterval(countdownTimer);
+      if (statusTimer !== null) clearInterval(statusTimer);
+      countdownTimer = null;
+      statusTimer = null;
+    }
+
+    async function refreshWebSocketPublicUrl() {
+      // Sempre consulta o servidor para evitar usar um endereço de túnel antigo salvo no navegador.
+      const response = await apiFetch('/api/config');
+      if (!response.ok) throw new Error('Não foi possível consultar o endereço público do áudio.');
+      const data = await response.json();
+      const freshUrl = (data.websocketPublicUrl || '').trim();
+      if (!freshUrl) throw new Error('O túnel público de áudio ainda não está pronto. Aguarde alguns segundos e tente novamente.');
+      websocketPublicUrl = freshUrl;
+      try { localStorage.setItem('svcwb.websocketPublicUrl', freshUrl); } catch (_) { }
+    }
+
+    function showWebSocketTunnelHint() {
+      message.replaceChildren();
+      message.append(document.createTextNode('Você já aceitou o aviso na URL do servidor da voz? Caso ainda não, clique no link abaixo para abrir a página do servidor de voz e permitir o acesso. Depois que você permitir, pode fechar aquele outro site e clicar novamente em “Conectar microfone” aqui nesta página. '));
+      const link = document.createElement('a');
+      link.className = 'inline-link';
+      link.textContent = 'clique aqui';
+      link.href = '#';
+      link.addEventListener('click', async event => {
+        event.preventDefault();
+        try {
+          await refreshWebSocketPublicUrl();
+          const audioUrl = new URL(websocketPublicUrl);
+          audioUrl.protocol = 'https:';
+          audioUrl.pathname = '/';
+          audioUrl.search = '';
+          audioUrl.hash = '';
+          window.open(audioUrl.toString(), '_blank', 'noopener,noreferrer');
+          message.textContent = 'Abra a nova aba e aceite o aviso de segurança do servidor da voz, se ele aparecer. Depois volte aqui e tente conectar o áudio novamente.';
+        } catch (error) {
+          message.textContent = (error.message || 'Não foi possível obter o endereço do servidor da voz.') + ' Tente novamente em alguns segundos.';
+        }
+      });
+      message.append(link);
+      message.append(document.createTextNode('.'));
+    }
+
+    function showExpired() {
+      stopTimers();
+      timerDisplay.textContent = 'Código expirado';
+      message.textContent = 'Esse código expirou. Gere outro para tentar novamente.';
+      generateButton.disabled = false;
+      generateButton.textContent = 'Gerar novo código';
+    }
+
+    async function checkStatus() {
+      if (!currentCode || checkingStatus || linked) return;
+      checkingStatus = true;
+      try {
+        const response = await apiFetch('/api/status?code=' + encodeURIComponent(currentCode));
+        const data = await response.json();
+        if (data.linked) {
+          linked = true;
+          sessionToken = data.sessionToken || '';
+          websocketPublicUrl = data.websocketPublicUrl || '';
+          try {
+            localStorage.setItem('svcwb.sessionToken', sessionToken);
+            localStorage.setItem('svcwb.websocketPublicUrl', websocketPublicUrl);
+            localStorage.setItem('svcwb.playerName', data.player || '');
+          } catch (_) { }
+          stopTimers();
+          if (socket && socket.readyState !== WebSocket.CLOSED) {
+            try { socket.close(1000, 'reconnect with session token'); } catch (_) {}
+            socket = null;
+          }
+          timerDisplay.textContent = 'Vínculo confirmado';
+          message.textContent = 'Conta vinculada ao jogador ' + data.player + '. A conexão será autenticada; toque em Conectar áudio para iniciar a transmissão.';
+          generateButton.disabled = false;
+          generateButton.textContent = 'Gerar outro código';
+          startAudioButton.hidden = false;
+          startAudioButton.textContent = 'Conectar áudio';
+          if (mediaStream && mediaStream.getAudioTracks().some(track => track.readyState === 'live')) {
+            message.textContent = 'Vínculo confirmado! Conectando automaticamente o microfone preparado…';
+            void startAudio();
+          }
+        } else if (!data.ok) {
+          showExpired();
+        }
+      } catch (error) {
+        message.textContent = 'Não foi possível consultar o servidor. Mantenha esta página aberta e tente novamente.';
+      } finally {
+        checkingStatus = false;
+      }
+    }
+
+    function startTimers() {
+      stopTimers();
+      countdownTimer = setInterval(() => {
+        const secondsLeft = Math.max(0, expiresAt - Date.now());
+        timerDisplay.textContent = 'Expira em ' + secondsLeft + ' segundo' + (secondsLeft === 1 ? '' : 's');
+        if (secondsLeft <= 0 && !linked) showExpired();
+      }, 250);
+      statusTimer = setInterval(checkStatus, 1200);
+    }
+
+    async function copyCode() {
+      if (!currentCode) return;
+      try {
+        await navigator.clipboard.writeText('/vozweb conectar ' + currentCode);
+        copyButton.textContent = 'Comando copiado!';
+      } catch (error) {
+        const field = document.createElement('textarea');
+        field.value = '/vozweb conectar ' + currentCode;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        copyButton.textContent = copied ? 'Comando copiado!' : 'Selecione e copie o comando: /vozweb conectar ' + currentCode;
+      }
+      setTimeout(() => { copyButton.textContent = 'Copiar comando'; }, 1800);
+    }
+
+    function setAudioParam(param, value) {
+      if (!param) return;
+      try {
+        if (audioContext && typeof param.setTargetAtTime === 'function') {
+          param.setTargetAtTime(value, audioContext.currentTime, 0.04);
+        } else {
+          param.value = value;
+        }
+      } catch (_) { }
+    }
+
+    function setPannerPosition(panner, position) {
+      if (!panner || !position) return;
+      setAudioParam(panner.positionX, position.x);
+      setAudioParam(panner.positionY, position.y);
+      setAudioParam(panner.positionZ, position.z);
+    }
+
+    function ensureSpeakerTrack(sourceId, kind, distance) {
+      let track = speakerTracks.get(sourceId);
+      if (track) {
+        track.kind = kind;
+        if (distance > 0) track.distance = distance;
+        if (kind === 2) track.packetPosition = track.packetPosition || { x: 0, y: 0, z: 0 };
+        return track;
+      }
+
+      const gain = audioContext.createGain();
+      const panner = audioContext.createPanner();
+      panner.panningModel = 'HRTF';
+      panner.distanceModel = 'linear';
+      panner.refDistance = 1;
+      panner.rolloffFactor = 1;
+      panner.maxDistance = Math.max(2, distance || 32);
+      gain.connect(panner);
+      panner.connect(audioContext.destination);
+
+      track = {
+        id: sourceId,
+        kind,
+        distance: distance > 0 ? distance : 32,
+        packetPosition: null,
+        rxTimestamp: 0,
+        nextPlaybackTime: 0,
+        decoder: null,
+        gain,
+        panner
+      };
+      track.decoder = new AudioDecoder({
+        output: data => {
+          try {
+            const samples = new Float32Array(data.numberOfFrames);
+            data.copyTo(samples, { planeIndex: 0, format: 'f32-planar' });
+            const buffer = audioContext.createBuffer(1, data.numberOfFrames, data.sampleRate);
+            buffer.copyToChannel(samples, 0);
+            const player = audioContext.createBufferSource();
+            player.buffer = buffer;
+            player.connect(track.gain);
+            const startAt = Math.max(audioContext.currentTime + 0.025, track.nextPlaybackTime);
+            player.start(startAt);
+            track.nextPlaybackTime = startAt + buffer.duration;
+          } finally { data.close(); }
+        },
+        error: error => {
+          if (audioStatus) audioStatus.textContent = 'Erro ao decodificar áudio: ' + error.message;
+        }
+      });
+      track.decoder.configure(decoderConfig);
+      speakerTracks.set(sourceId, track);
+      audioDecoders.set(sourceId, track.decoder);
+      updateTrackPosition(track);
+      return track;
+    }
+
+    function updateTrackPosition(track) {
+      if (!audioContext || !listenerPosition || !track) return;
+      const listener = audioContext.listener;
+      setAudioParam(listener.positionX, listenerPosition.x);
+      setAudioParam(listener.positionY, listenerPosition.y);
+      setAudioParam(listener.positionZ, listenerPosition.z);
+
+      const yaw = (listenerPosition.yaw || 0) * Math.PI / 180;
+      setAudioParam(listener.forwardX, -Math.sin(yaw));
+      setAudioParam(listener.forwardY, 0);
+      setAudioParam(listener.forwardZ, Math.cos(yaw));
+      setAudioParam(listener.upX, 0);
+      setAudioParam(listener.upY, 1);
+      setAudioParam(listener.upZ, 0);
+
+      track.panner.maxDistance = Math.max(2, track.distance || 32);
+      if (track.kind === 0) {
+        // Áudio estático/grupo: mantém no centro, sem distância aparente.
+        setPannerPosition(track.panner, listenerPosition);
+        setAudioParam(track.gain.gain, 1);
+        return;
+      }
+
+      let position = track.packetPosition;
+      if (track.kind === 1) {
+        const speaker = playerPositions.get(track.id);
+        if (!speaker || speaker.world !== listenerPosition.world) {
+          setAudioParam(track.gain.gain, 0);
+          return;
+        }
+        position = speaker;
+      }
+      if (!position) {
+        setAudioParam(track.gain.gain, 0);
+        return;
+      }
+      setPannerPosition(track.panner, position);
+      setAudioParam(track.gain.gain, 1);
+    }
+
+    function updateSpatialPositions(data) {
+      if (!data.listener) return;
+      listenerPosition = data.listener;
+      playerPositions.clear();
+      for (const player of (data.players || [])) {
+        if (player && player.id) playerPositions.set(player.id, player);
+      }
+      for (const track of speakerTracks.values()) updateTrackPosition(track);
+    }
+
+    async function stopAudio(showMessage = true) {
+      if (socket) {
+        try { socket.close(1000, 'user stopped'); } catch (_) {}
+        socket = null;
+      }
+      if (processor) { processor.disconnect(); processor.onaudioprocess = null; processor = null; }
+      if (source) { source.disconnect(); source = null; }
+      if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
+      if (audioEncoder) { try { await audioEncoder.flush(); } catch (_) {} try { audioEncoder.close(); } catch (_) {} audioEncoder = null; }
+      for (const decoder of audioDecoders.values()) { try { decoder.close(); } catch (_) {} }
+      audioDecoders.clear();
+      speakerTracks.clear();
+      playerPositions.clear();
+      listenerPosition = null;
+      if (audioContext) { try { await audioContext.close(); } catch (_) {} audioContext = null; }
+      startAudioButton.hidden = !linked;
+      stopAudioButton.hidden = true;
+      audioStatus.hidden = true;
+      if (showMessage) message.textContent = 'Áudio desconectado.';
+    }
+
+    async function startAudio() {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        message.textContent = 'O microfone exige HTTPS. Abra o site por um endereço HTTPS válido.';
+        return;
+      }
+
+      // Antes do vínculo, este botão apenas prepara o microfone. Não abrimos
+      // WebSocket sem autenticação: a transmissão só começa após /vozweb CÓDIGO.
+      if (!sessionToken) {
+        startAudioButton.disabled = true;
+        message.textContent = 'Preparando o microfone. O áudio não será transmitido até vincular sua conta no Minecraft.';
+        try {
+          if (!mediaStream || !mediaStream.getAudioTracks().some(track => track.readyState === 'live')) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+              video: false
+            });
+          }
+          prepareMicButton.textContent = 'Microfone liberado ✓';
+          message.textContent = 'Microfone preparado, sem transmitir áudio. Gere o código, use /vozweb CÓDIGO no Minecraft e aguarde o vínculo confirmado.';
+        } catch (error) {
+          message.textContent = error.name === 'NotAllowedError'
+            ? 'Permissão negada. Autorize o microfone nas permissões do navegador e tente novamente.'
+            : (error.message || 'Não foi possível preparar o áudio.');
+        } finally {
+          startAudioButton.disabled = false;
+        }
+        return;
+      }
+      startAudioButton.textContent = 'Conectar áudio';
+      if (typeof AudioEncoder === 'undefined' || typeof AudioDecoder === 'undefined' || typeof AudioData === 'undefined') {
+        message.textContent = 'Este navegador não oferece WebCodecs de áudio. Use uma versão recente do Chrome ou Edge.';
+        return;
+      }
+
+      startAudioButton.disabled = true;
+      message.textContent = 'Solicitando acesso ao microfone…';
+      try {
+        if (!mediaStream || !mediaStream.getAudioTracks().some(track => track.readyState === 'live')) {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+        }
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new AudioContext({ sampleRate: 48000 });
+        }
+        if (audioContext.sampleRate !== 48000) throw new Error('O navegador não conseguiu abrir o áudio em 48 kHz.');
+        await audioContext.resume();
+
+        const encoderConfig = { codec: 'opus', sampleRate: 48000, numberOfChannels: 1, bitrate: 32000 };
+        const [encoderSupport, decoderSupport] = await Promise.all([
+          AudioEncoder.isConfigSupported(encoderConfig),
+          AudioDecoder.isConfigSupported(decoderConfig)
+        ]);
+        if (!encoderSupport.supported || !decoderSupport.supported) {
+          throw new Error('Este navegador não suporta codificação/decodificação Opus por WebCodecs.');
+        }
+
+        await refreshWebSocketPublicUrl();
+        const wsBase = websocketPublicUrl;
+        const wsUrl = new URL(wsBase);
+        wsUrl.searchParams.set('session', sessionToken);
+        socket = new WebSocket(wsUrl);
+        socket.binaryType = 'arraybuffer';
+
+        audioEncoder = new AudioEncoder({
+          output: chunk => {
+            if (!socket || socket.readyState !== WebSocket.OPEN) return;
+            const packet = new Uint8Array(chunk.byteLength + 1);
+            packet[0] = 1;
+            chunk.copyTo(packet.subarray(1));
+            socket.send(packet);
+          },
+          error: error => { audioStatus.textContent = 'Erro ao codificar microfone: ' + error.message; }
+        });
+        audioEncoder.configure(encoderConfig);
+
+        socket.onopen = () => {
+          audioStatus.textContent = 'Conectado. Microfone ativo; mantenha esta página aberta.';
+          message.textContent = 'Áudio conectado. Fale normalmente no microfone.';
+          startAudioButton.hidden = true;
+          stopAudioButton.hidden = false;
+        };
+        socket.onmessage = event => {
+          if (typeof event.data === 'string') {
+            let data;
+            try { data = JSON.parse(event.data); } catch (_) { data = {}; }
+            if (data.type === 'positions') {
+              updateSpatialPositions(data);
+              return;
+            }
+            if (!data.ok) {
+              audioStatus.textContent = data.message || 'O servidor recusou a sessão de áudio.';
+              stopAudio();
+            } else if (data.microphone === false) {
+              audioStatus.textContent = data.message || 'Você pode ouvir os outros jogadores, mas o microfone do navegador não pode transmitir enquanto o mod Simple Voice Chat estiver instalado.';
+              message.textContent = audioStatus.textContent;
+            }
+            return;
+          }
+          const packet = new Uint8Array(event.data);
+          // Formato: tipo(1) + modo(1) + UUID(16) + x/y/z/distância(16) + Opus.
+          if (packet.length <= 34 || packet[0] !== 2) return;
+          const view = new DataView(packet.buffer, packet.byteOffset, packet.byteLength);
+          const hex = Array.from(packet.subarray(2, 18), value => value.toString(16).padStart(2, '0')).join('');
+          const sourceId = hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+          const kind = packet[1];
+          const position = { x: view.getFloat32(18, false), y: view.getFloat32(22, false), z: view.getFloat32(26, false) };
+          const distance = view.getFloat32(30, false);
+          const track = ensureSpeakerTrack(sourceId, kind, distance);
+          if (kind === 2) track.packetPosition = position;
+          track.distance = distance > 0 ? distance : track.distance;
+          updateTrackPosition(track);
+          if (!track.decoder || track.decoder.state !== 'configured') return;
+          try {
+            track.decoder.decode(new EncodedAudioChunk({
+              type: 'key',
+              timestamp: track.rxTimestamp,
+              data: packet.subarray(34)
+            }));
+            track.rxTimestamp += 20000;
+          } catch (_) {}
+        };
+        socket.onerror = () => { audioStatus.textContent = 'Falha na conexão de áudio.'; showWebSocketTunnelHint(); };
+        socket.onclose = event => {
+          if (socket === event.currentTarget) socket = null;
+          const closeDetail = 'Conexão WebSocket encerrada (código ' + event.code + (event.reason ? ', motivo: ' + event.reason : '') + ').';
+          audioStatus.textContent = closeDetail;
+          if (event.code === 1006) {
+            showWebSocketTunnelHint();
+          } else {
+            message.textContent = closeDetail;
+          }
+          if (mediaStream && audioContext) stopAudio(false);
+          startAudioButton.hidden = !linked;
+          stopAudioButton.hidden = true;
+        };
+
+        source = audioContext.createMediaStreamSource(mediaStream);
+        processor = audioContext.createScriptProcessor(4096, 1, 1);
+        processor.onaudioprocess = event => {
+          const output = event.outputBuffer.getChannelData(0);
+          output.fill(0);
+          if (!audioEncoder || audioEncoder.state !== 'configured' || audioEncoder.encodeQueueSize > 8) return;
+          const input = event.inputBuffer.getChannelData(0);
+          let offset = 0;
+          while (offset < input.length) {
+            const count = Math.min(960 - txFill, input.length - offset);
+            txBuffer.set(input.subarray(offset, offset + count), txFill);
+            txFill += count;
+            offset += count;
+            if (txFill === 960) {
+              if (audioEncoder && audioEncoder.state === 'configured' && audioEncoder.encodeQueueSize <= 8) {
+                const copy = new Float32Array(txBuffer);
+                const audioData = new AudioData({
+                  format: 'f32-planar',
+                  sampleRate: 48000,
+                  numberOfFrames: 960,
+                  numberOfChannels: 1,
+                  timestamp: Math.round(txFrames * 1000000 / 48000),
+                  data: copy
+                });
+                audioEncoder.encode(audioData);
+                audioData.close();
+              }
+              txFrames += 960;
+              txFill = 0;
+            }
+          }
+        };
+        source.connect(processor);
+        processor.connect(audioContext.destination);
+        audioStatus.hidden = false;
+        audioStatus.textContent = 'Conectando ao servidor de voz…';
+      } catch (error) {
+        await stopAudio(false);
+        message.textContent = error.message || 'Não foi possível iniciar o áudio.';
+      } finally {
+        startAudioButton.disabled = false;
+      }
+    }
+
+    generateButton.addEventListener('click', async () => {
+      // Ao gerar um código, encerra somente uma sessão de áudio anterior.
+      // O microfone preparado antes do código permanece aberto.
+      if (sessionToken) await stopAudio(false);
+      linked = false;
+      sessionToken = '';
+      websocketPublicUrl = '';
+      try {
+        localStorage.removeItem('svcwb.sessionToken');
+        localStorage.removeItem('svcwb.websocketPublicUrl');
+        localStorage.removeItem('svcwb.playerName');
+      } catch (_) { }
+      txFrames = 0;
+      txFill = 0;
+      startAudioButton.hidden = true;
+      stopAudioButton.hidden = true;
+      stopTimers();
+      generateButton.disabled = true;
+      generateButton.textContent = 'Gerando…';
+      message.textContent = 'Solicitando um código ao servidor…';
+      try {
+        const response = await apiFetch('/api/code', { method: 'POST' });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.message || 'Não foi possível gerar o código.');
+        currentCode = data.code;
+        expiresAt = Date.now() + data.expiresIn * 1000;
+        codeDisplay.textContent = currentCode;
+        commandDisplay.textContent = '/vozweb conectar ' + currentCode;
+        copyButton.textContent = 'Copiar comando';
+        codePanel.hidden = false;
+        message.textContent = 'Copie o comando e cole no chat do Minecraft para confirmar sua identidade.'
+        generateButton.textContent = 'Gerar outro código';
+        startTimers();
+      } catch (error) {
+        message.textContent = error.message || 'Não foi possível conectar ao servidor. Confira o endereço e tente novamente.';
+        generateButton.textContent = 'Tentar novamente';
+      } finally {
+        generateButton.disabled = false;
+      }
+    });
+
+    prepareMicButton.addEventListener('click', async () => {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        message.textContent = 'O microfone exige HTTPS. Abra o site por um endereço HTTPS válido.';
+        return;
+      }
+      if (mediaStream && mediaStream.getAudioTracks().some(track => track.readyState === 'live')) {
+        message.textContent = 'Microfone já liberado. Agora você pode gerar o código e entrar no Minecraft.';
+        return;
+      }
+      prepareMicButton.disabled = true;
+      message.textContent = 'Solicitando permissão do microfone…';
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+        // Cria/ativa o contexto durante o clique do usuário para permitir que
+        // o áudio comece automaticamente quando o vínculo for confirmado.
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new AudioContext({ sampleRate: 48000 });
+        }
+        if (audioContext.sampleRate !== 48000) throw new Error('O navegador não conseguiu abrir o áudio em 48 kHz.');
+        await audioContext.resume();
+        prepareMicButton.textContent = 'Microfone liberado ✓';
+        message.textContent = 'Microfone liberado. Nenhum áudio é enviado ainda. Gere o código e use /vozweb CÓDIGO no Minecraft; a transmissão começará automaticamente após confirmar o vínculo.';
+      } catch (error) {
+        message.textContent = error.name === 'NotAllowedError'
+          ? 'Permissão negada. Autorize o microfone nas permissões do navegador e tente novamente.'
+          : (error.message || 'Não foi possível liberar o microfone.');
+      } finally {
+        prepareMicButton.disabled = false;
+      }
+    });
+
+    copyButton.addEventListener('click', copyCode);
+    startAudioButton.addEventListener('click', startAudio);
+    stopAudioButton.addEventListener('click', () => stopAudio());
+  </script>
 </body>
 </html>
+
+[executed on device: jp (e6408397-8492-466b-b71a-48dee8c5ac7a)]
